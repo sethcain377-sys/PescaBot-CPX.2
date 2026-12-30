@@ -1,5 +1,4 @@
 name: Gerar APK PescaBot CPX
-
 on:
   push:
     branches: [main]
