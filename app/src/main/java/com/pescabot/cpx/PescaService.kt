@@ -13,33 +13,34 @@ class PescaService : AccessibilityService() {
 
     private val tarefa = object : Runnable {
         override fun run() {
-            val config = getSharedPreferences(
-                "pesca_config", MODE_PRIVATE
-            )
+            val config = getSharedPreferences("pesca_config", MODE_PRIVATE)
 
-            if (!config.getBoolean("ativo", false)) return
+            if (config.getBoolean("ativo", false)) {
+                val x = config.getInt("x", 0)
+                val y = config.getInt("y", 0)
+                val intervalo = config.getLong("intervalo", 1000)
 
-            val x = config.getInt("x", 0)
-            val y = config.getInt("y", 0)
-            val intervalo = config.getLong("intervalo", 1000)
+                if (x > 0 && y > 0) {
+                    val caminho = Path().apply {
+                        moveTo(x.toFloat(), y.toFloat())
+                        lineTo(x.toFloat() + 1, y.toFloat())
+                    }
 
-            if (x > 0 && y > 0) {
-                val caminho = Path().apply {
-                    moveTo(x.toFloat(), y.toFloat())
+                    val gesto = GestureDescription.Builder()
+                        .addStroke(
+                            GestureDescription.StrokeDescription(
+                                caminho, 0, 100
+                            )
+                        )
+                        .build()
+
+                    dispatchGesture(gesto, null, null)
                 }
 
-                val gesto = GestureDescription.Builder()
-                    .addStroke(
-                        GestureDescription.StrokeDescription(
-                            caminho, 0, 100
-                        )
-                    )
-                    .build()
-
-                dispatchGesture(gesto, null, null)
+                handler.postDelayed(this, intervalo)
+            } else {
+                handler.postDelayed(this, 500)
             }
-
-            handler.postDelayed(this, intervalo)
         }
     }
 
@@ -52,10 +53,5 @@ class PescaService : AccessibilityService() {
 
     override fun onInterrupt() {
         handler.removeCallbacks(tarefa)
-    }
-
-    override fun onDestroy() {
-        handler.removeCallbacks(tarefa)
-        super.onDestroy()
     }
 }
